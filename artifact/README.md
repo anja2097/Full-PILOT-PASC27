@@ -123,15 +123,16 @@ configuration.
 | Stages | Launch |
 |--------|--------|
 | OpenMP | One node, one thread per hardware thread (64 on the reference nodes), `OMP_PLACES=threads`, `OMP_PROC_BIND=close` |
-| MPI | 4 ranks on 2 nodes, one per socket, each with one OpenMP thread per hardware thread of its socket (32 on the reference nodes), same placement |
+| MPI | One MPI process per socket of each node, each with one OpenMP thread per hardware thread of its socket (32 on the reference nodes), same placement |
 
 Thread counts are read from `lscpu`.
 
-**MPI requirements.** Open MPI (tested target: 4.1.1, `--mca pml ucx`) and a
-Slurm allocation of **exactly 2 nodes with 2 sockets each**. The script checks
-this before the first LLM call and stops otherwise.
+**MPI requirements.** Open MPI (tested target: 4.1.1, `--mca pml ucx`). The
+script launches one MPI process on each socket of each node. The nodes are those
+of the Slurm allocation (one node outside Slurm), and all of them are assumed to
+have the same topology as the one running the script.
 
-On any other machine, run the full benchmark set without the MPI stages:
+Without Open MPI, run the full benchmark set without the MPI stages:
 
 ```bash
 ./artifact/reproduce.sh --full -P OptSerial-AVX-OptAVX-OpenMP-OptOpenMP
@@ -143,6 +144,8 @@ a compute node of the allocation and not on the login node:
 ```bash
 sbatch --nodes=2 --exclusive --wrap "./artifact/reproduce.sh --full"
 ```
+
+The paper uses two nodes; change `--nodes` to use a different number.
 
 ### Options for `--quick` / `--full`
 
@@ -168,7 +171,7 @@ sbatch --nodes=2 --exclusive --wrap "./artifact/reproduce.sh --full"
 | CPU | x86-64 with AVX2 or AVX-512 |
 | Tools | `curl`, `lscpu`, `timeout` |
 | Internet | Required for the LLM API calls |
-| MPI (`--full`) | Open MPI (`mpicxx`, `mpirun`) and 2 nodes with 2 sockets each |
+| MPI (`--full`) | Open MPI (`mpicxx`, `mpirun`) |
 
 ---
 
@@ -253,5 +256,5 @@ compilation fix in `OpenMP`.
 | `API: ... (code 429)` | Rate or daily limit; wait or use a paid model |
 | `API: ... (code 402)` | Not enough OpenRouter credits for a paid model |
 | `Could not compile after 5 iterations` | The model did not solve that stage; run again or change model |
-| `This hardware is not a good fit for MPI` | Not 2 nodes with 2 sockets each; use the pipeline without MPI |
+| `needs Open MPI` | Install or load Open MPI, or use the pipeline without MPI |
 | `uv: command not found` after `--init` | `source` the rc file that `--init` printed |

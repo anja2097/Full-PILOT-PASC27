@@ -9,7 +9,6 @@ from translator.config.settings import API_URL, BENCHMARK_RUNS
 from translator.domain.pipeline import Pipeline
 from translator.exceptions import (
     MaxRetriesExhaustedError,
-    MpiHardwareError,
     PipelineStageError,
 )
 from translator.infrastructure.compilation import compile_file, executable_path
@@ -306,7 +305,6 @@ def run_pipeline(
         logger.info("\n  [WARNING] Could not obtain hardware information (lscpu unavailable).")
 
     from translator.infrastructure.hardware import (
-        MPI_HARDWARE_MESSAGE,
         decide_mpi_launch,
         mpirun_command,
     )
@@ -314,9 +312,6 @@ def run_pipeline(
     mpi_launch = None
     if any(stage.profile.mpi for stage in pipeline.stages):
         mpi_launch = decide_mpi_launch(hw_info)
-        if not mpi_launch.supported:
-            logger.error("\n  %s", MPI_HARDWARE_MESSAGE)
-            raise MpiHardwareError(MPI_HARDWARE_MESSAGE)
         logger.info(
             "\n  MPI launch: %s ranks, %s OpenMP threads per rank, %s",
             mpi_launch.ranks,

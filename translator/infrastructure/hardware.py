@@ -78,29 +78,15 @@ class HardwareInfo:
         )
 
 
-# MPI stages run on two nodes with two sockets each: 4 ranks, one per socket.
-MPI_NODES = 2
-MPI_SOCKETS_PER_NODE = 2
-
 # The only OpenMP thread placement, with and without MPI.
 OMP_PLACES = "threads"
 OMP_PROC_BIND = "close"
 
-MPI_HARDWARE_MESSAGE = (
-    "This hardware is not a good fit for MPI: it needs 2 nodes with 2 sockets "
-    "each (4 ranks, one per socket). Try a different pipeline."
-)
-
 
 @dataclass(frozen=True)
 class MpiLaunch:
-    """Colocación híbrida MPI+OpenMP para Open MPI 4.1.1.
+    """Colocación híbrida MPI+OpenMP para Open MPI 4.1.1: un rank por socket."""
 
-    ``supported`` es False si no son 2 nodos con 2 sockets cada uno. En ese
-    caso no hay comando: el pipeline debe avisar y no ejecutar nada.
-    """
-
-    supported: bool
     nodes: int
     numa_per_node: int
     ranks: int
@@ -169,26 +155,15 @@ def decide_mpi_launch(
 
     One rank per socket: ``map-by ppr:1:socket:PE=<cores per socket>``.
     OpenMP threads per rank are ``cores per socket × threads per core``.
-    The only valid target is two nodes with two sockets each (4 ranks).
+    Every socket of every node gets one rank. All nodes are assumed to have
+    the topology of the node that runs this code.
     """
     if nodes is None:
         nodes = slurm_node_count(environ)
     nodes = max(nodes, 1)
     numa_per_node, sockets, cores_per_socket, threads_per_core = _local_topology(hw)
 
-    if nodes != MPI_NODES or sockets != MPI_SOCKETS_PER_NODE:
-        return MpiLaunch(
-            supported=False,
-            nodes=nodes,
-            numa_per_node=numa_per_node,
-            ranks=0,
-            omp_threads=0,
-            map_by="",
-            placement="",
-        )
-
     return MpiLaunch(
-        supported=True,
         nodes=nodes,
         numa_per_node=numa_per_node,
         ranks=nodes * sockets,
@@ -214,7 +189,7 @@ def prepend_hardware_prompt(
     parts: list[str] = []
     if hardware is not None:
         parts.append(hardware.to_prompt_block())
-    if include_launch and launch is not None and launch.supported:
+    if include_launch and launch is not None:
         parts.append(launch.to_prompt_block())
     if not parts:
         return prompt
@@ -235,14 +210,7 @@ def mpirun_command(exe: str, launch: MpiLaunch) -> list[str]:
 
     Each rank gets ``launch.omp_threads`` OpenMP threads (every hardware
     thread of its socket).
-
-    Raises:
-        MpiHardwareError: if *launch* is not a supported MPI target.
     """
-    from translator.exceptions import MpiHardwareError
-
-    if not launch.supported:
-        raise MpiHardwareError(MPI_HARDWARE_MESSAGE)
     omp_flags: list[str] = []
     for key, value in openmp_env(launch.omp_threads).items():
         omp_flags += ["-x", f"{key}={value}"]

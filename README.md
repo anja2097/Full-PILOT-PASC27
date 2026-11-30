@@ -102,9 +102,9 @@ Pipeline stages are measured with one fixed launch:
 
 - **OpenMP**: one node, one thread per hardware thread, `OMP_PLACES=threads`,
   `OMP_PROC_BIND=close`.
-- **MPI**: 4 ranks on 2 nodes, one per socket, each with one thread per hardware
-  thread of its socket. It needs Open MPI (target: 4.1.1) and two Slurm nodes
-  with two sockets each.
+- **MPI**: one MPI process per socket of each node, each with one thread per
+  hardware thread of its socket. It needs Open MPI (target: 4.1.1). The nodes
+  are those of the Slurm allocation (one node outside Slurm).
 
 ---
 

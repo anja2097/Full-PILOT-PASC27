@@ -97,7 +97,7 @@ def compose_stage_prompt(
     parts: list[str] = []
     if hardware is not None:
         parts.append(hardware.to_prompt_block().strip())
-    if include_mpi_launch and mpi_launch is not None and mpi_launch.supported:
+    if include_mpi_launch and mpi_launch is not None:
         parts.append(mpi_launch.to_prompt_block().strip())
     if logical_name.lower() in OPENMP_LAUNCH_STAGES:
         command = openmp_launch_command(

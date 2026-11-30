@@ -71,10 +71,6 @@ class MaxRetriesExhaustedError(TranslatorError):
     """Raised when the compilation-fix loop exhausts all retry attempts."""
 
 
-class MpiHardwareError(TranslatorError):
-    """Raised when the allocation cannot run an MPI pipeline."""
-
-
 class PipelineStageError(TranslatorError):
     """Raised when a pipeline stage fails after exhausting its retries.
 

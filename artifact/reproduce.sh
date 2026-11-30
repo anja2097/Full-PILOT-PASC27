@@ -123,7 +123,7 @@ Examples:
   # Quick with a low-cost paid model
   ./artifact/reproduce.sh --quick -m gpt-oss-120b
 
-  # Full reproduction — requires API credits and two dual-socket nodes
+  # Full reproduction — requires API credits and Open MPI
   ./artifact/reproduce.sh --full
 
   # Full benchmark set on one node (no MPI stages)
@@ -497,8 +497,8 @@ resolve_run_cmd() {
 }
 
 check_pipeline() {
-    # Resolve the pipeline and, if it has MPI stages, verify that this machine can
-    # launch them. Done before any LLM call so that no credits are wasted.
+    # Resolve the pipeline and, if it has MPI stages, verify that Open MPI is
+    # available. Done before any LLM call so that no credits are wasted.
     if ! (cd "${REPO_ROOT}" && ${RUN_CMD} -c \
         'import sys; from translator.registry import resolve_pipeline; resolve_pipeline(sys.argv[1])' \
         "${PIPELINE}"); then
@@ -519,16 +519,7 @@ check_pipeline() {
         echo "${hint}"
         exit 1
     fi
-    if ! (cd "${REPO_ROOT}" && ${RUN_CMD} -c \
-        'import sys
-from translator.infrastructure.hardware import capture_hardware_info, decide_mpi_launch
-launch = decide_mpi_launch(capture_hardware_info())
-sys.exit(0 if launch.supported else 1)'); then
-        fail "MPI pipelines need a Slurm allocation of exactly 2 nodes with 2 sockets each (4 ranks)."
-        echo "${hint}"
-        exit 1
-    fi
-    ok "Machine supports the MPI launch"
+    ok "Open MPI found (one MPI process per socket of each node)"
 }
 
 print_mode_summary() {
