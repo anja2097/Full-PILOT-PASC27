@@ -41,9 +41,9 @@ See [`artifact/README.md`](artifact/README.md) for the full reproducibility guid
    OPENROUTER_API_KEY=sk-or-v1-<your-key>
    ```
 
-`--quick` uses `nemotron-3-ultra`
-(`nvidia/nemotron-3-ultra-550b-a55b:free`), which is free under OpenRouter's free
-tier.
+By default, `--quick` uses `nemotron-3-ultra`
+(`nvidia/nemotron-3-ultra-550b-a55b:free`) because it is the most capable model
+available for free on OpenRouter (as of November 2026).
 
 **`gpt-oss-120b` requires OpenRouter credits.** It is a paid model: add credits at
 <https://openrouter.ai/settings/credits> before using it. This applies to `--full`

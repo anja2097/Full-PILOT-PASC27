@@ -67,6 +67,9 @@ Modes are **mutually exclusive**. There is no default mode — you must pass one
 | Timing | 1 warm-up + median of 11 runs |
 | Cost | Zero |
 
+`nemotron-3-ultra` is the default because it is the most capable model available
+for free on OpenRouter (as of November 2026).
+
 Requires a prior `--init` and an OpenRouter key. It runs on a single-socket
 machine.
 
