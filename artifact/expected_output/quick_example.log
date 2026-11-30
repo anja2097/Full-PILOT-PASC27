@@ -1,0 +1,695 @@
+==============================================================================
+Full-PILOT PASC27 Artifact — Quick Mode Reference Output
+==============================================================================
+  Command : ./artifact/reproduce.sh --quick -m gpt-oss-120b
+            (real run through OpenRouter; gpt-oss-120b is translator, MoL
+            agent and auditor)
+  Date    : 2026-11-30
+  CPU     : AMD Ryzen 7 9700X (8 cores, 16 threads, 1 socket), WSL2
+  g++     : 15.2.0 (Ubuntu)
+  Python  : 3.14
+  Total   : about 3 min, 13 LLM calls, USD 0.015
+
+  The default --quick model is the free nemotron-3-ultra, so the model name and
+  cost differ unless the same -m option is used. Model answers, fix iterations,
+  audit verdicts and timings change between runs.
+  Repository paths were rewritten to /home/reviewer/Full-PILOT-PASC27.
+==============================================================================
+
+
+
+==> Pre-run checks
+[OK]  Platform: Linux
+[OK]  g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+[OK]  gcc: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+[OK]  lscpu found (hardware description is injected into the prompts)
+[OK]  SIMD: AVX-512 available
+[OK]  Benchmarks directory: /home/reviewer/Full-PILOT-PASC27/test
+[OK]  OPENROUTER_API_KEY found in .env
+[OK]  Run command: python main.py
+[OK]  Pipeline: OptSerial-AVX-OptAVX-OpenMP-OptOpenMP
+
+  Repository root : /home/reviewer/Full-PILOT-PASC27
+  Mode            : quick
+  Pipeline        : OptSerial-AVX-OptAVX-OpenMP-OptOpenMP
+  Translator      : gpt-oss-120b
+  MoL agents      : gpt-oss-120b
+  Auditor         : gpt-oss-120b
+  Provider        : OpenRouter
+  Benchmarks      : 1
+  Time limit      : 10800 s per benchmark
+
+
+==> Running experiments
+[INFO] Results directory: /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824
+[INFO] Running 13_gemm through OptSerial-AVX-OptAVX-OpenMP-OptOpenMP
+
+
+Pipeline mode: 13_gemm.cpp → OptSerial-AVX-OptAVX-OpenMP-OptOpenMP
+  Provider:   OpenRouter
+  Model:      openai/gpt-oss-120b
+  Reasoning:  disabled
+  Compare:    enabled
+  MoL agents: openai/gpt-oss-120b
+  MoL auditor: openai/gpt-oss-120b
+  Metrics:    enabled
+
+
+
+
+══════════════════════════════════════════════════
+  Pipeline: OptSerial-AVX-OptAVX-OpenMP-OptOpenMP  (5 stages)
+    Stage 1/5: OptSerial [MoL optimization]
+    Stage 2/5: AVX
+    Stage 3/5: OptAVX [MoL optimization]
+    Stage 4/5: OpenMP
+    Stage 5/5: OptOpenMP [MoL optimization]
+══════════════════════════════════════════════════
+
+  Detected hardware:
+## Target machine
+
+- L1d cache: 384 KiB (8 instances)
+- L1i cache: 256 KiB (8 instances)
+- L2 cache:  8 MiB (8 instances)
+- L3: 32 MB per instance, shared by 8 cores; 1 instances per socket
+- Cache line: 64 bytes
+- Cores: 8 (1 socket × 8 cores × 2 threads/core)
+- NUMA nodes: 1
+- ISA flags: avx avx2 avx512bw avx512cd avx512dq avx512f avx512vl fma sse4_1 sse4_2 ssse3
+
+
+
+  Compiling the serial version for the timing baseline…
+
+
+  Compiling (serial): g++ -O3 -Wall /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm.cpp -o /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm -lm
+  Result: compilation OK
+
+
+  Running (serial): /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm
+  Per-run limit: 300 s
+  Repetitions: 11
+  Warmup: 1 unmeasured run
+  Result: execution OK
+  Serial reference checksum: 4.47413e+09
+
+══════════════════════════════════════════════════
+  Stage 1/5: OptSerial  [profile: serial]
+  Input:  13_gemm.cpp
+  Output: 13_gemm_optserial.cpp
+  Mode:   MoL optimization
+══════════════════════════════════════════════════
+
+  [MoL] Reused baseline: process 1500.1 ms, reported 1485.2 ms
+
+  [MoL] Launching 1 agents in parallel…
+
+
+--------------------------------------------------
+  Stage 1/5 OptSerial — MoL Agent 1 (openai/gpt-oss-120b)
+--------------------------------------------------
+
+HTTP 200
+
+
+  Compiling (serial): g++ -O3 -Wall /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_mol_v0.cpp -o /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_mol_v0 -lm
+  Result: compilation OK
+
+
+  Running (OptSerial): /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_mol_v0
+  Per-run limit: 300 s
+  Repetitions: 11
+  Warmup: 1 unmeasured run
+  Result: execution OK
+  [MoL] Agent 1: 1439.5 ms (metric reported, baseline: 1485.2 ms)
+
+  [MoL] Auditing agent 1 (1439.5 ms, metric reported, speedup 1.03x)…
+
+
+--------------------------------------------------
+  Stage 1/5 OptSerial — MoL Auditor
+--------------------------------------------------
+
+HTTP 200
+  [MoL] Audit PASSED.
+
+  [MoL] Winning variant: agent 1 (openai/gpt-oss-120b) — 1439.5 ms (metric reported)
+
+
+  Compiling (serial): g++ -O3 -Wall /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial.cpp -o /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial -lm
+  Result: compilation OK
+
+--------------------------------------------------
+  Execution times — OptSerial (median of 11 runs)
+--------------------------------------------------
+  Kernel:             1439.5 ms
+  Speedup vs serial:   1.03x
+  Process time (startup, init and communication): 1454.0 ms
+
+
+  Stage 1/5 (OptSerial) finished. Continuing with the next stage…
+
+══════════════════════════════════════════════════
+  Stage 2/5: AVX  [profile: AVX]
+  Input:  13_gemm_optserial.cpp
+  Output: 13_gemm_optserial_avx.cpp
+══════════════════════════════════════════════════
+
+
+  Original:  /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial.cpp
+  Translated: /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx.cpp
+
+
+
+--------------------------------------------------
+  Stage 2/5 AVX — Iteration 1 — initial translation
+--------------------------------------------------
+
+HTTP 200
+  File updated: /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx.cpp
+
+
+  Compiling (AVX): g++ -O3 -march=native -fopenmp-simd -fopt-info-vec-optimized -Wall /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx.cpp -o /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx -lm
+  Result: compilation error
+
+
+--------------------------------------------------
+  Stage 2/5 AVX — Iteration 2 — compilation fix
+--------------------------------------------------
+
+HTTP 200
+  File updated: /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx.cpp
+
+
+  Compiling (AVX): g++ -O3 -march=native -fopenmp-simd -fopt-info-vec-optimized -Wall /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx.cpp -o /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx -lm
+  Result: compilation OK
+
+
+  Running (AVX): /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx
+  Per-run limit: 300 s
+  Result: execution OK
+  Checksum serial:     4.47413e+09
+  Checksum AVX        3.58613e+07
+  Absolute tolerance: 4.474e+03
+  Absolute difference: 4.438e+09  [WARNING] outside tolerance (4.474e+03)
+
+
+--------------------------------------------------
+  Stage 2/5 AVX — Iteration 3 — execution-error fix
+--------------------------------------------------
+
+HTTP 200
+  File updated: /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx.cpp
+
+
+  Compiling (AVX): g++ -O3 -march=native -fopenmp-simd -fopt-info-vec-optimized -Wall /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx.cpp -o /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx -lm
+  Result: compilation OK
+
+
+  Running (AVX): /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx
+  Per-run limit: 300 s
+  Result: execution OK
+  Checksum serial:     4.47413e+09
+  Checksum AVX        3.58613e+07
+  Absolute tolerance: 4.474e+03
+  Absolute difference: 4.438e+09  [WARNING] outside tolerance (4.474e+03)
+
+
+--------------------------------------------------
+  Stage 2/5 AVX — Iteration 4 — execution-error fix
+--------------------------------------------------
+
+HTTP 200
+  File updated: /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx.cpp
+
+
+  Compiling (AVX): g++ -O3 -march=native -fopenmp-simd -fopt-info-vec-optimized -Wall /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx.cpp -o /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx -lm
+  Result: compilation OK
+
+
+  Running (AVX): /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx
+  Per-run limit: 300 s
+  Result: execution OK
+  Checksum serial:     4.47413e+09
+  Checksum AVX        4.47413e+09
+  Absolute tolerance: 4.474e+03
+  Absolute difference: 0.000e+00  (within tolerance)
+
+
+--------------------------------------------------
+  Stage 2/5 AVX — Translation auditor
+--------------------------------------------------
+
+HTTP 200
+
+
+Compiled and verified successfully on iteration 4.
+
+
+  Running (AVX): /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx
+  Per-run limit: 300 s
+  Repetitions: 11
+  Warmup: 1 unmeasured run
+  Result: execution OK
+
+--------------------------------------------------
+  Execution times — AVX (median of 11 runs)
+--------------------------------------------------
+  Kernel:             602.7 ms
+  Speedup vs serial:   2.46x
+  Speedup vs previous stage (OptSerial):  2.39x
+  Process time (startup, init and communication): 616.2 ms
+
+
+  Stage 2/5 (AVX) finished. Continuing with the next stage…
+
+══════════════════════════════════════════════════
+  Stage 3/5: OptAVX  [profile: AVX]
+  Input:  13_gemm_optserial_avx.cpp
+  Output: 13_gemm_optserial_avx_optavx.cpp
+  Mode:   MoL optimization
+══════════════════════════════════════════════════
+
+  [MoL] Reused baseline: process 616.2 ms, reported 602.7 ms
+
+  [MoL] Launching 1 agents in parallel…
+
+
+--------------------------------------------------
+  Stage 3/5 OptAVX — MoL Agent 1 (openai/gpt-oss-120b)
+--------------------------------------------------
+
+HTTP 200
+
+
+  Compiling (AVX): g++ -O3 -march=native -fopenmp-simd -fopt-info-vec-optimized -Wall /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_mol_v0.cpp -o /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_mol_v0 -lm
+  Result: compilation OK
+
+
+  Running (OptAVX): /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_mol_v0
+  Per-run limit: 300 s
+  Repetitions: 11
+  Warmup: 1 unmeasured run
+  Result: execution OK
+  [MoL] Agent 1: 99.5 ms (metric reported, baseline: 602.7 ms)
+
+  [MoL] Auditing agent 1 (99.5 ms, metric reported, speedup 6.05x)…
+
+
+--------------------------------------------------
+  Stage 3/5 OptAVX — MoL Auditor
+--------------------------------------------------
+
+HTTP 200
+  [MoL] Audit PASSED.
+
+  [MoL] Winning variant: agent 1 (openai/gpt-oss-120b) — 99.5 ms (metric reported)
+
+
+  Compiling (AVX): g++ -O3 -march=native -fopenmp-simd -fopt-info-vec-optimized -Wall /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx.cpp -o /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx -lm
+  Result: compilation OK
+
+--------------------------------------------------
+  Execution times — OptAVX (median of 11 runs)
+--------------------------------------------------
+  Kernel:             99.5 ms
+  Speedup vs serial:   14.92x
+  Speedup vs previous stage (AVX):  6.05x
+  Process time (startup, init and communication): 113.7 ms
+
+
+  Stage 3/5 (OptAVX) finished. Continuing with the next stage…
+
+══════════════════════════════════════════════════
+  Stage 4/5: OpenMP  [profile: OpenMP+AVX]
+  Input:  13_gemm_optserial_avx_optavx.cpp
+  Output: 13_gemm_optserial_avx_optavx_openmp.cpp
+══════════════════════════════════════════════════
+
+
+  Original:  /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx.cpp
+  Translated: /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp.cpp
+
+
+
+--------------------------------------------------
+  Stage 4/5 OpenMP — Iteration 1 — initial translation
+--------------------------------------------------
+
+HTTP 200
+  File updated: /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp.cpp
+
+
+  Compiling (OpenMP): g++ -O3 -Wall -fopenmp -march=native /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp.cpp -o /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp -lm
+  Result: compilation error
+
+
+--------------------------------------------------
+  Stage 4/5 OpenMP — Iteration 2 — compilation fix
+--------------------------------------------------
+
+HTTP 200
+  File updated: /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp.cpp
+
+
+  Compiling (OpenMP): g++ -O3 -Wall -fopenmp -march=native /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp.cpp -o /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp -lm
+  Result: compilation OK
+
+
+  Running (OpenMP): OMP_NUM_THREADS=16 OMP_PLACES=threads OMP_PROC_BIND=close /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp
+  Per-run limit: 300 s
+  Result: execution OK
+  Checksum serial:     4.47413e+09
+  Checksum OpenMP     4.47413e+09
+  Absolute tolerance: 4.474e+03
+  Absolute difference: 0.000e+00  (within tolerance)
+
+
+--------------------------------------------------
+  Stage 4/5 OpenMP — Translation auditor
+--------------------------------------------------
+
+HTTP 200
+
+
+Compiled and verified successfully on iteration 2.
+
+
+  Running (OpenMP): OMP_NUM_THREADS=16 OMP_PLACES=threads OMP_PROC_BIND=close /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp
+  Per-run limit: 300 s
+  Repetitions: 11
+  Warmup: 1 unmeasured run
+  Result: execution OK
+
+--------------------------------------------------
+  Execution times — OpenMP (median of 11 runs)
+--------------------------------------------------
+  Kernel:             57.9 ms
+  Speedup vs serial:   25.65x
+  Speedup vs previous stage (OptAVX):  1.72x
+  Process time (startup, init and communication): 72.0 ms
+
+
+  Stage 4/5 (OpenMP) finished. Continuing with the next stage…
+
+══════════════════════════════════════════════════
+  Stage 5/5: OptOpenMP  [profile: OpenMP+AVX]
+  Input:  13_gemm_optserial_avx_optavx_openmp.cpp
+  Output: 13_gemm_optserial_avx_optavx_openmp_optopenmp.cpp
+  Mode:   MoL optimization
+══════════════════════════════════════════════════
+
+  [MoL] Reused baseline: process 72.0 ms, reported 57.9 ms
+
+  [MoL] Launching 1 agents in parallel…
+
+
+--------------------------------------------------
+  Stage 5/5 OptOpenMP — MoL Agent 1 (openai/gpt-oss-120b)
+--------------------------------------------------
+
+HTTP 200
+
+
+  Compiling (OpenMP): g++ -O3 -Wall -fopenmp -march=native /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp_optopenmp_mol_v0.cpp -o /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp_optopenmp_mol_v0 -lm
+  Result: compilation OK
+
+
+  Running (OptOpenMP): OMP_NUM_THREADS=16 OMP_PLACES=threads OMP_PROC_BIND=close /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp_optopenmp_mol_v0
+  Per-run limit: 300 s
+  Repetitions: 11
+  Warmup: 1 unmeasured run
+  Result: execution OK
+  [MoL] Agent 1: 62.7 ms (metric reported, baseline: 57.9 ms)
+  [MoL] Agent 1 does not clear the margin (metric reported, 62.7 ms, speedup 0.923x). Not audited.
+
+  [MoL] No variant improves the baseline by at least 3%. Keeping the input.
+
+
+  Compiling (OpenMP): g++ -O3 -Wall -fopenmp -march=native /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp_optopenmp.cpp -o /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp_optopenmp -lm
+  Result: compilation OK
+
+--------------------------------------------------
+  Execution times — OptOpenMP (median of 11 runs)
+--------------------------------------------------
+  Kernel:             n.d.
+  Speedup vs serial:   n.d.
+  Speedup vs previous stage (OpenMP):  n.d.
+  Process time (startup, init and communication): n.d.
+
+
+==================================================
+  Verification: serial vs OpenMP
+==================================================
+
+
+  Compiling the serial version…
+
+
+  Compiling (serial): g++ -O3 -Wall /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm.cpp -o /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm -lm
+  Result: compilation OK
+
+
+  Recompiling the translated version with the full profile…
+
+
+  Compiling (OpenMP): g++ -O3 -Wall -fopenmp -march=native /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp_optopenmp.cpp -o /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp_optopenmp -lm
+  Result: compilation OK
+
+
+  Running (serial): /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm
+  Per-run limit: 300 s
+  Repetitions: 11
+  Warmup: 1 unmeasured run
+  Result: execution OK
+
+
+  Running (OpenMP): OMP_NUM_THREADS=16 OMP_PLACES=threads OMP_PROC_BIND=close /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp_optopenmp
+  Per-run limit: 300 s
+  Repetitions: 11
+  Warmup: 1 unmeasured run
+  Result: execution OK
+
+
+--------------------------------------------------
+  Correctness check
+--------------------------------------------------
+  Checksum serial:     4.47413e+09
+  Checksum OpenMP     4.47413e+09
+  Absolute tolerance: 4.474e+03
+  Absolute difference: 0.000e+00  (within tolerance)
+
+
+--------------------------------------------------
+  Kernel
+--------------------------------------------------
+  Serial      (median of 11): 1481.140 ms
+  OpenMP     (median of 11): 64.340 ms
+  Speedup: 23.02x
+
+
+--------------------------------------------------
+  Process time (startup, init and communication)
+--------------------------------------------------
+  Serial      (median of 11): 1495.524 ms
+  OpenMP     (median of 11): 78.828 ms
+
+  Executables removed:
+    /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm
+    /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/generated/13_gemm/13_gemm_optserial_avx_optavx_openmp_optopenmp
+
+==================================================
+
+
+
+══════════════════════════════════════════════════
+  Timing evolution — pipeline
+══════════════════════════════════════════════════
+
+  Kernel
+  serial: 1485.2 ms  →  OptSerial: 1439.5 ms  →  AVX: 602.7 ms  →  OptAVX: 99.5 ms  →  OpenMP: 57.9 ms  →  OptOpenMP: n.d.
+  Speedup vs serial:  OptSerial: 1.03x  →  AVX: 2.46x  →  OptAVX: 14.92x  →  OpenMP: 25.65x  →  OptOpenMP: n.d.
+  Speedup vs previous: OptSerial: 1.03x  →  AVX: 2.39x  →  OptAVX: 6.05x  →  OpenMP: 1.72x  →  OptOpenMP: n.d.
+
+  Process time (startup, init and communication)
+  serial: 1500.1 ms  →  OptSerial: 1454.0 ms  →  AVX: 616.2 ms  →  OptAVX: 113.7 ms  →  OpenMP: 72.0 ms  →  OptOpenMP: n.d.
+
+  Resources and speedup per node
+  OptSerial: nodes 1, physical cores 1, speedup per node 1.03x
+  AVX: nodes 1, physical cores 1, speedup per node 2.46x
+  OptAVX: nodes 1, physical cores 1, speedup per node 14.92x
+  OpenMP: nodes 1, physical cores 8, speedup per node 25.65x
+  OptOpenMP: nodes n.d., physical cores n.d., speedup per node n.d.
+
+══════════════════════════════════════════════════
+
+
+
+==================================================
+  LLM metrics (OpenRouter)
+==================================================
+
+  -- Stage 1/5 OptSerial — MoL Agent 1 (openai/gpt-oss-120b) --
+    Inference time:      7.17 s
+    Cost:                $0.001674
+    Tokens prompt:       2559
+    Tokens completion:   2151
+      (reasoning):       1148
+    Total tokens:        4710
+
+  -- Stage 1/5 OptSerial — MoL Audit --
+    Inference time:      1.66 s
+    Cost:                $0.000207
+    Tokens prompt:       2420
+      (cached):          48
+    Tokens completion:   344
+      (reasoning):       308
+    Total tokens:        2764
+
+  -- Stage 2/5 AVX — Iteration 1 — initial translation --
+    Inference time:      11.45 s
+    Cost:                $0.001057
+    Tokens prompt:       4980
+      (cached):          48
+    Tokens completion:   3231
+      (reasoning):       1315
+    Total tokens:        8211
+
+  -- Stage 2/5 AVX — Iteration 2 — compilation fix --
+    Inference time:      10.82 s
+    Cost:                $0.001224
+    Tokens prompt:       10955
+      (cached):          4960
+    Tokens completion:   2704
+      (reasoning):       1010
+    Total tokens:        13659
+
+  -- Stage 2/5 AVX — Iteration 3 — execution-error fix --
+    Inference time:      10.05 s
+    Cost:                $0.001553
+    Tokens prompt:       14936
+      (cached):          10928
+    Tokens completion:   3225
+      (reasoning):       1501
+    Total tokens:        18161
+
+  -- Stage 2/5 AVX — Iteration 4 — execution-error fix --
+    Inference time:      16.73 s
+    Cost:                $0.002112
+    Tokens prompt:       18977
+      (cached):          14912
+    Tokens completion:   4652
+      (reasoning):       2884
+    Total tokens:        23629
+
+  -- Stage 2/5 AVX — Translation auditor --
+    Inference time:      3.89 s
+    Cost:                $0.000637
+    Tokens prompt:       3655
+      (cached):          66
+    Tokens completion:   856
+      (reasoning):       838
+    Total tokens:        4511
+
+  -- Stage 3/5 OptAVX — MoL Agent 1 (openai/gpt-oss-120b) --
+    Inference time:      13.38 s
+    Cost:                $0.001390
+    Tokens prompt:       6187
+      (cached):          48
+    Tokens completion:   4323
+      (reasoning):       2043
+    Total tokens:        10510
+
+  -- Stage 3/5 OptAVX — MoL Audit --
+    Inference time:      2.80 s
+    Cost:                $0.000408
+    Tokens prompt:       4891
+      (cached):          48
+    Tokens completion:   653
+      (reasoning):       619
+    Total tokens:        5544
+
+  -- Stage 4/5 OpenMP — Iteration 1 — initial translation --
+    Inference time:      9.95 s
+    Cost:                $0.001106
+    Tokens prompt:       3810
+      (cached):          48
+    Tokens completion:   3661
+      (reasoning):       1431
+    Total tokens:        7471
+
+  -- Stage 4/5 OpenMP — Iteration 2 — compilation fix --
+    Inference time:      7.30 s
+    Cost:                $0.001205
+    Tokens prompt:       9292
+      (cached):          3792
+    Tokens completion:   2961
+      (reasoning):       715
+    Total tokens:        12253
+
+  -- Stage 4/5 OpenMP — Translation auditor --
+    Inference time:      3.11 s
+    Cost:                $0.000909
+    Tokens prompt:       5475
+      (cached):          64
+    Tokens completion:   722
+    Total tokens:        6197
+
+  -- Stage 5/5 OptOpenMP — MoL Agent 1 (openai/gpt-oss-120b) --
+    Inference time:      8.90 s
+    Cost:                $0.001034
+    Tokens prompt:       4761
+      (cached):          48
+    Tokens completion:   3182
+      (reasoning):       836
+    Total tokens:        7943
+
+  -- TOTAL (13 calls) --
+    Inference time:      107.22 s
+    Total cost:          $0.014515
+    Tokens prompt:       92898
+      (cached):          35010
+    Tokens completion:   32665
+      (reasoning):       14648
+    Total tokens:        125563
+==================================================
+[OK]      Pipeline completed
+[OK]      Final verification OK
+
+==> Aggregating results
+Scanning /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824 ...
+Summary CSV written: /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/summary.csv  (1 benchmarks)
+Stage CSV written:   /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/stages.csv  (5 stages)
+
+  Pipeline: OptSerial-AVX-OptAVX-OpenMP-OptOpenMP   (speedup vs serial, kernel time)
+  Benchmark  OptSerial      AVX   OptAVX   OpenMP  OptOpenMP    Final
+  -------------------------------------------------------------------
+  13_gemm         1.03     2.46    14.92    25.65       n.d.    23.02
+  -------------------------------------------------------------------
+  Legend: n.d. = Opt* stage kept its input  |  - = not reached
+          F = stage fail  |  X = verify fail  |  T = time limit  |  E = other error
+
+
+  Overall: 1/1 completed  |  1/1 verified  |  geometric mean final kernel speedup: 23.02x
+  Reported LLM cost: $0.0145
+
+========================================
+  Full-PILOT Artifact — Execution Summary
+========================================
+  Mode       : quick
+  Pipeline   : OptSerial-AVX-OptAVX-OpenMP-OptOpenMP
+  Total runs : 1
+  Completed  : 1 / 1
+  Verified   : 1 / 1
+  Results    : /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824
+  CSV        : /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/summary.csv
+  Stage CSV  : /home/reviewer/Full-PILOT-PASC27/artifact/results/quick_20261130_132824/stages.csv
+========================================
+
+Compare your output with the reference log:
+  /home/reviewer/Full-PILOT-PASC27/artifact/expected_output/quick_example.log
+
+Note: LLM-generated code may differ across runs (non-deterministic),
+and timings depend on your hardware.
+Completed + verified pipelines confirm that the artifact is functional.
