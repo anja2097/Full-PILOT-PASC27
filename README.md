@@ -11,7 +11,7 @@ auditor model.
 ![Dependencies](https://img.shields.io/badge/deps-requests%20%7C%20pydantic-green)
 ![PASC27](https://img.shields.io/badge/PASC27-artifact-orange)
 
-**Paper**: *PILOT: Hardware-Aware Multi-Stage Serial-to-HPC Code Optimization with a Mixture of LLMs* (PASC27)
+**Paper**: *PILOT+: Hardware-Aware Multi-Stage Serial-to-HPC Code Optimization with a Mixture of LLMs* (PASC27)
 
 ---
 
