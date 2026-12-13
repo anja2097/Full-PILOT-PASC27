@@ -1,6 +1,6 @@
 # Full-PILOT — Artifact for PASC27 Reproducibility Evaluation
 
-**Paper**: *PILOT: Hardware-Aware Multi-Stage Serial-to-HPC Code Optimization with a Mixture of LLMs*
+**Paper**: *PILOT+: Hardware-Aware Multi-Stage Serial-to-HPC Code Optimization with a Mixture of LLMs*
 **Venue**: PASC27 (Platform for Advanced Scientific Computing Conference)
 
 ---
